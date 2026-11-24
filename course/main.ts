@@ -20,7 +20,7 @@ export async function bootstrap(port=Number(process.env.COURSE_PORT||3443)) {
   app.use(rateLimit({windowMs:60_000,limit:150,standardHeaders:true,legacyHeaders:false,handler}));
   app.enableShutdownHooks();
   await app.listen(port,'127.0.0.1');
-  console.log(`Course API ready at https://localhost:${port}/api/v1`);
+  console.log(`Course API ready at https://localhost:${app.getHttpServer().address().port}/api/v1`);
   return app;
 }
 if(process.argv[1]?.replaceAll('\\','/').endsWith('/main.js')) bootstrap().catch(()=>{console.error('Course server could not start. Check MySQL, .env.course and TLS files.');process.exitCode=1;});

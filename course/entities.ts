@@ -1,6 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, PrimaryColumn, Column, ManyToOne, OneToMany, JoinColumn, Index } from 'typeorm';
 
-@Entity('Resident')
+@Entity('resident')
 export class Resident {
   @PrimaryGeneratedColumn({name:'ResidentID'}) residentId: number;
   @Column({name:'FullName',type:'varchar',length:120}) fullName: string;
@@ -10,7 +10,7 @@ export class Resident {
   @Column({type:'boolean',default:true}) isActive: boolean;
   @OneToMany(()=>DocumentRequest,r=>r.resident) requests: DocumentRequest[];
 }
-@Entity('Staff')
+@Entity('staff')
 export class Staff {
   @PrimaryGeneratedColumn({name:'StaffID'}) staffId: number;
   @Column({name:'FullName',type:'varchar',length:120}) fullName: string;
@@ -20,7 +20,7 @@ export class Staff {
   @Column({type:'boolean',default:true}) isActive: boolean;
   @OneToMany(()=>DocumentRequest,r=>r.staff) requests: DocumentRequest[];
 }
-@Entity('DocumentType')
+@Entity('documenttype')
 export class DocumentType {
   @PrimaryGeneratedColumn({name:'DocumentTypeID'}) documentTypeId: number;
   @Column({name:'DocumentName',type:'varchar',length:100,unique:true}) documentName: string;
@@ -29,7 +29,7 @@ export class DocumentType {
   @OneToMany(()=>DocumentRequest,r=>r.documentType) requests: DocumentRequest[];
 }
 export const statuses = ['Pending','Approved','Rejected','Ready','Claimed'] as const;
-@Entity('DocumentRequest')
+@Entity('documentrequest')
 export class DocumentRequest {
   @PrimaryGeneratedColumn({name:'RequestID'}) requestId: number;
   @Index() @Column({name:'ResidentID',type:'int'}) residentId: number;
@@ -43,7 +43,7 @@ export class DocumentRequest {
   @OneToMany(()=>RequestAttachment,a=>a.request) attachments: RequestAttachment[];
   @OneToMany(()=>Notification,n=>n.request) notifications: Notification[];
 }
-@Entity('RequestAttachment')
+@Entity('requestattachment')
 export class RequestAttachment {
   @PrimaryGeneratedColumn({name:'AttachmentID'}) attachmentId: number;
   @Index() @Column({name:'RequestID',type:'int'}) requestId: number;
@@ -53,7 +53,7 @@ export class RequestAttachment {
   @Column({type:'varchar',length:80}) contentType: string;
   @ManyToOne(()=>DocumentRequest,r=>r.attachments,{onDelete:'RESTRICT'}) @JoinColumn({name:'RequestID'}) request: DocumentRequest;
 }
-@Entity('Notification')
+@Entity('notification')
 export class Notification {
   @PrimaryGeneratedColumn({name:'NotificationID'}) notificationId: number;
   @Index() @Column({name:'RequestID',type:'int'}) requestId: number;
@@ -62,13 +62,13 @@ export class Notification {
   @Column({name:'DeliveryStatus',type:'enum',enum:['Pending','Sent','Failed'],default:'Pending'}) deliveryStatus: 'Pending'|'Sent'|'Failed';
   @ManyToOne(()=>DocumentRequest,r=>r.notifications,{onDelete:'RESTRICT'}) @JoinColumn({name:'RequestID'}) request: DocumentRequest;
 }
-@Entity('Session')
+@Entity('session')
 export class Session {
   @PrimaryColumn({type:'varchar',length:36}) sessionId: string;
   @Index() @Column({type:'varchar',length:80}) subject: string;
   @Column({type:'datetime'}) expiresAt: Date;
 }
-@Entity('AuditEvent')
+@Entity('auditevent')
 export class AuditEvent {
   @PrimaryGeneratedColumn() auditId: number;
   @Column({type:'varchar',length:80,nullable:true}) subject: string|null;
@@ -76,12 +76,21 @@ export class AuditEvent {
   @Column({type:'varchar',length:255}) resource: string;
   @Column({type:'datetime',default:()=> 'CURRENT_TIMESTAMP'}) recordedAt: Date;
 }
-@Entity('StoredUpload')
+@Entity('storedupload')
 export class StoredUpload {
   @PrimaryColumn({type:'varchar',length:100}) filePath: string;
   @Column({type:'varchar',length:80}) subject: string;
   @Column({type:'int'}) requestId: number;
   @Column({type:'varchar',length:80}) contentType: string;
   @Column({type:'varchar',length:255}) fileName: string;
+  @ManyToOne(()=>DocumentRequest,{onDelete:'RESTRICT'}) @JoinColumn({name:'requestId'}) request: DocumentRequest;
 }
-export const entities = [Resident,Staff,DocumentType,DocumentRequest,RequestAttachment,Notification,Session,AuditEvent,StoredUpload];
+@Entity('emaildelivery')
+export class EmailDelivery {
+  @PrimaryColumn({type:'int'}) notificationId: number;
+  @ManyToOne(()=>Notification,{onDelete:'RESTRICT'}) @JoinColumn({name:'notificationId'}) notification: Notification;
+  @Column({type:'varchar',length:20}) state: 'Processing'|'Accepted'|'Failed'|'Unknown';
+  @Column({type:'datetime',default:()=> 'CURRENT_TIMESTAMP'}) attemptedAt: Date;
+  @Column({type:'varchar',length:100,nullable:true}) providerId: string|null;
+}
+export const entities = [Resident,Staff,DocumentType,DocumentRequest,RequestAttachment,Notification,Session,AuditEvent,StoredUpload,EmailDelivery];
