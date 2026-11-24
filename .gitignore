@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+data/
+backups/
+coverage/
+*.log
+*.sqlite*
+*.db*
+.runtime/
+course-dist/
+tmp/
+private-files/
+certs/
+submission/private/
