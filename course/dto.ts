@@ -1,0 +1,17 @@
+import { z } from 'zod';
+import { statuses } from './entities.js';
+export const integer = z.coerce.number().int().positive().max(2147483647);
+export const pagination = z.object({page:integer.default(1),limit:integer.max(100).default(20)});
+export const email = z.string().trim().email().max(150).toLowerCase();
+export const password = z.string().min(12).refine(v=>Buffer.byteLength(v,'utf8')<=72&&!/^\s+$/.test(v),'Password must be 12+ characters and at most 72 UTF-8 bytes.');
+export const residentCreate = z.object({fullName:z.string().trim().min(2).max(120),email,address:z.string().trim().min(5).max(255),password}).strict();
+export const residentEdit = residentCreate.omit({password:true}).partial().strict().refine(v=>Object.keys(v).length>0,'Supply fields to update.');
+export const staffCreate = z.object({fullName:z.string().trim().min(2).max(120),email,password,role:z.enum(['Staff','Admin']).default('Staff')}).strict();
+export const staffEdit = staffCreate.omit({password:true}).partial().strict().refine(v=>Object.keys(v).length>0,'Supply fields to update.');
+export const documentCreate = z.object({documentName:z.string().trim().min(3).max(100),description:z.string().trim().max(255).nullable().default(null)}).strict();
+export const documentEdit = documentCreate.partial().strict().refine(v=>Object.keys(v).length>0,'Supply fields to update.');
+export const requestCreate = z.object({documentTypeId:integer}).strict();
+export const requestReplace = z.object({residentId:integer,documentTypeId:integer,processedByStaffId:integer.nullable(),status:z.enum(statuses)}).strict();
+export const requestStatus = z.object({status:z.enum(statuses)}).strict();
+export const attachmentCreate = z.object({requestId:integer,fileName:z.string().min(1).max(255),filePath:z.string().regex(/^[a-f0-9-]{36}$/)}).strict();
+export const uploadCreate = z.object({requestId:integer,fileName:z.string().min(1).max(255).refine(v=>!/[\\/\x00-\x1f]/.test(v),'Use a plain filename.'),contentType:z.enum(['application/pdf','image/png','image/jpeg']),contentBase64:z.string().max(7_000_000)}).strict();

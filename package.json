@@ -1,0 +1,49 @@
+{
+  "name": "barangay-e-service-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.13.0 <25"
+  },
+  "scripts": {
+    "setup": "node --experimental-strip-types src/scripts/setup.ts",
+    "dev": "node --env-file-if-exists=.env --watch --experimental-strip-types src/server.ts",
+    "demo": "node --experimental-strip-types src/scripts/demo.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "test": "tsx --test --test-concurrency=1 test/auth.test.ts test/catalog-reports.test.ts test/persistence.test.ts test/requests.test.ts test/openapi.test.ts test/delivery-provider.test.ts test/delivery.test.ts test/delivery-api.test.ts test/frontend.test.ts test/postman.test.ts",
+    "docs:postman": "node --experimental-strip-types src/scripts/postman.ts",
+    "test:http": "tsx --test test/http-smoke.test.ts",
+    "setup:admin": "node --env-file-if-exists=.env --experimental-strip-types src/scripts/admin.ts",
+    "db:migrate": "node --env-file-if-exists=.env --experimental-strip-types src/scripts/migrate.ts",
+    "db:backup": "node --env-file-if-exists=.env --experimental-strip-types src/scripts/backup.ts",
+    "docs:export": "tsx src/scripts/openapi.ts"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/helmet": "^13.2.0",
+    "@fastify/jwt": "^10.2.8",
+    "@fastify/rate-limit": "^11.2.2",
+    "@fastify/swagger": "^9.9.5",
+    "@nestjs/common": "^12.6.0",
+    "@nestjs/core": "^12.6.0",
+    "@nestjs/jwt": "^12.0.5",
+    "@nestjs/platform-express": "^12.6.0",
+    "@nestjs/typeorm": "^12.0.3",
+    "bcryptjs": "^3.0.3",
+    "express-rate-limit": "^8.7.5",
+    "fastify": "^5.12.8",
+    "helmet": "^8.3.0",
+    "mysql2": "^3.24.6",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "typeorm": "^1.1.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
