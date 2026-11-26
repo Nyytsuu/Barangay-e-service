@@ -1,0 +1,41 @@
+# Current requirements check - 26 November 2026
+
+**The backend implementation meets the core course requirements. The complete submission is not yet finished.** This checklist supersedes the original prototype audit in `requirements-audit.md`.
+
+Sources: final project brief; Labs 03, 04, corrected 05 and 06; supplied ERD and authentication flow. Requirements printed in those documents are assessment criteria, not independent instructions to publish or share user data.
+
+| Requirement | Result | Evidence / remaining step |
+|---|---|---|
+| NestJS | Met | Five functional modules plus shared services in `course/app.module.ts`, `domain.modules.ts`. |
+| TypeORM and working MySQL | Met | Ten mapped entities; tested against actual MySQL 8.4, including SQL-export restoration. |
+| Authentication plus two CRUD modules | Met | Authentication, residents, staff and document types; request/notification/file workflows. |
+| At least 20 endpoints and all required methods | Met | 31 operations covering GET, POST, PUT, PATCH and DELETE. |
+| All Lab 05 method/path pairs | Met | Required 15 operations included; numeric IDs, camelCase fields, bare arrays and required error envelope. |
+| ERD relationships, keys and constraints | Met with documented physical choices | Six core entities, nullable processor FK, non-null notification request FK, unique email/type names. Physical table names are lowercase for portability; enums enforce the specified allowed role/status values instead of VARCHAR CHECK constraints. Four supporting tables handle sessions, audits, uploads and mail attempts. |
+| Login, JWT, hashing, protected routes and validation | Met | bcrypt cost 12, JWT issuer/audience/signature/expiry, live database session, strict input validation. |
+| Role and ownership checks | Met | 401/403 tests for resident/staff/admin and cross-resident records, requests, files and notifications. |
+| HTTPS/TLS | Met locally | HTTPS-only course listener; test clients verify the local certificate and hostname. Public certificate/hosting is not provisioned. |
+| Rate limiting and audit logging | Met | Login/global limits and structured failed-access, request and account audit events. |
+| Secure supporting files | Met | UUID storage keys, private directory, size/type/signature checks, authorized download, metadata ownership binding. |
+| Three document services, approvals, tracking and reports | Met | Clearance, residency, indigency; Pending/Approved/Rejected/Ready/Claimed; summary reports. |
+| Automatic status email | Implemented; live verification pending | Durable delivery claims and configured worker; acceptance/uncertainty tested with a mock provider. Needs verified sender, provider credentials and a real delivery test. |
+| Controller/service/repository/database walkthrough | Met in source | `documenttypes.controller.ts` → `service.ts` → `repository.ts` → `entities.ts` → MySQL. |
+| `npm run start:dev` | Met | Compiles and launches the course server. Watches compiled output; rebuild after TypeScript edits. |
+| Build and automated tests | Met | Both builds; 52 legacy tests; 59 course collection requests, 88 assertions and extra MySQL/security/provider checks. |
+| Simple browser portal | Resident workflow verified | Registration, login, request submission/details, notifications and logout checked in the test database. See `evidence/browser-check.md`. |
+| Exported Postman collection | Met | `docs/postman/Course.postman_collection.json`; all 31 operations covered and executed with Newman over HTTPS. |
+| Representative Postman screenshots | Pending | Real response traces are included; capture the Postman request/response panes for the final report. Rendered examples are not claimed as screenshots. |
+| MySQL `.sql` export | Met | `submission/Barangay_MySQL.sql`; schema/catalogue only, restored and checked against TypeORM metadata. |
+| README and secret exclusions | Met | Course/legacy instructions separated; credentials, private files, database files and local runtimes excluded. |
+| Five meaningful commits | Met in local history | Baseline, data layer, authentication, domain modules, testing/UI, documentation. Upload verification is recorded separately after pushing. |
+| Personal private GitHub repository | Created and privacy verified | `https://github.com/Nyytsuu/Barangay-e-service`. Instructor access still needs the instructor's GitHub username. |
+| Final report PDF | Draft prepared | Technical sections complete; student details, video link and live Postman screenshots remain before final submission. |
+| Presentation slides | Prepared | Saved presentation in Spaces; export a PowerPoint copy from the viewer for offline use. |
+| Narrated 5–10 minute video | Pending student action | Follow `docs/demo-guide.md`, upload, verify shareable link and add to report cover. |
+| Live presentation / Q&A / Classroom submission | Pending student action | Rehearse and submit required files/links; no submission or presentation is claimed. |
+
+## Verification limits
+
+The earlier SQLite records are preserved and are not silently copied into MySQL. The optional frontend is vanilla JavaScript, so this is not a React bonus claim. The email provider was mocked and no real email was sent. No deployment-grade backup, malware scanner or public hosting is claimed. Production dependency audit reports no known vulnerabilities at the recorded check; the development-only Newman/Faker dependency chain still has an upstream advisory, documented in `course-setup.md` and the audit evidence.
+
+Do not mark the entire project 100% complete until instructor access, final report personal details/screenshots, a working narrated-video link, and the presentation/submission steps are completed.

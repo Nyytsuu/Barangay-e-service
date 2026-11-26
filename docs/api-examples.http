@@ -1,0 +1,233 @@
+# Run sequentially with VS Code REST Client or adapt to your HTTP client.
+# These examples create local demonstration data. Replace sample values as needed.
+# Fill the administrator credentials with the account you provisioned, only in a
+# private local copy. Do not commit real credentials or tokens.
+@baseUrl = http://127.0.0.1:3000
+@residentEmail = resident.demo@example.test
+@residentPassword = Local-demo-passphrase-2026!
+@adminEmail = admin@example.test
+@adminPassword = REPLACE_WITH_YOUR_ADMIN_PASSWORD
+@residentToken = {{residentLogin.response.body.$.data.accessToken}}
+@adminToken = {{adminLogin.response.body.$.data.accessToken}}
+@requestId = {{createRequest.response.body.$.data.id}}
+
+### Check database readiness
+GET {{baseUrl}}/health
+
+### Register a resident (repeat registration with the same email returns 409)
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{residentEmail}}",
+  "password": "{{residentPassword}}",
+  "fullName": "Demo Resident",
+  "address": "Demo Street, Sample Barangay",
+  "phone": null
+}
+
+### Resident login
+# @name residentLogin
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{residentEmail}}",
+  "password": "{{residentPassword}}"
+}
+
+### Administrator login
+# @name adminLogin
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+### Read the resident profile
+GET {{baseUrl}}/api/v1/residents/me
+Authorization: Bearer {{residentToken}}
+
+### Public catalog; the seeded service ID below is a slug
+GET {{baseUrl}}/api/v1/document-types?page=1&limit=20
+
+### Submit a request; the server sets owner, fee, initial status, and version
+# @name createRequest
+POST {{baseUrl}}/api/v1/requests
+Authorization: Bearer {{residentToken}}
+Content-Type: application/json
+
+{
+  "documentTypeId": "barangay-clearance",
+  "purpose": "Local API demonstration",
+  "details": {
+    "requestedCopies": 1,
+    "remarks": "Demonstration data only"
+  }
+}
+
+### Upload a tiny demonstration PNG while pending (replace with actual evidence)
+# Maximum 5 MiB decoded, 10 files per request. No data:image/... prefix.
+# @name uploadAttachment
+POST {{baseUrl}}/api/v1/requests/{{requestId}}/attachments
+Authorization: Bearer {{residentToken}}
+Content-Type: application/json
+
+{
+  "fileName": "demo.png",
+  "contentType": "image/png",
+  "contentBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6kJkAAAAASUVORK5CYII="
+}
+
+### List private attachment metadata
+GET {{baseUrl}}/api/v1/requests/{{requestId}}/attachments
+Authorization: Bearer {{residentToken}}
+
+### Download the uploaded file; response contains binary file bytes
+GET {{baseUrl}}/api/v1/requests/{{requestId}}/attachments/{{uploadAttachment.response.body.$.data.id}}
+Authorization: Bearer {{residentToken}}
+
+### Read the request and current version before updating it
+# @name latestRequest
+GET {{baseUrl}}/api/v1/requests/{{requestId}}
+Authorization: Bearer {{adminToken}}
+
+### Start processing (claims the unassigned request for this administrator)
+# @name processingRequest
+PATCH {{baseUrl}}/api/v1/requests/{{requestId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "processing",
+  "version": {{latestRequest.response.body.$.data.version}},
+  "note": "Review started."
+}
+
+### Add a resident-visible staff message
+POST {{baseUrl}}/api/v1/requests/{{requestId}}/comments
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "body": "Your request is being reviewed.",
+  "isInternal": false
+}
+
+### Approve after assessing the resident's requirements
+# @name approvedRequest
+PATCH {{baseUrl}}/api/v1/requests/{{requestId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "approved",
+  "version": {{processingRequest.response.body.$.data.version}},
+  "note": "Demonstration review completed."
+}
+
+### Mark ready for pickup
+# @name readyRequest
+PATCH {{baseUrl}}/api/v1/requests/{{requestId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "ready_for_pickup",
+  "version": {{approvedRequest.response.body.$.data.version}}
+}
+
+### Record release; this does not generate or sign an official certificate
+PATCH {{baseUrl}}/api/v1/requests/{{requestId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "released",
+  "version": {{readyRequest.response.body.$.data.version}},
+  "note": "Demonstration release recorded."
+}
+
+### Track the resident's own requests
+GET {{baseUrl}}/api/v1/requests?status=released&page=1&limit=20
+Authorization: Bearer {{residentToken}}
+
+### Read status history
+GET {{baseUrl}}/api/v1/requests/{{requestId}}
+Authorization: Bearer {{residentToken}}
+
+### Read in-app notifications
+# @name unreadNotifications
+GET {{baseUrl}}/api/v1/notifications?status=unread
+Authorization: Bearer {{residentToken}}
+
+### Mark the first notification read (run only if the preceding data array is nonempty)
+PATCH {{baseUrl}}/api/v1/notifications/{{unreadNotifications.response.body.$.data[0].id}}/read
+Authorization: Bearer {{residentToken}}
+
+### Staff/admin reporting; optionally add ?from=2026-01-01&to=2026-12-31
+GET {{baseUrl}}/api/v1/reports/summary
+Authorization: Bearer {{adminToken}}
+
+### Administrator audit history
+GET {{baseUrl}}/api/v1/audit-logs?page=1&limit=20
+Authorization: Bearer {{adminToken}}
+
+### Optional external notifications: inspect your contacts and channel availability
+# Providers are disabled by default. The following verification requests queue
+# real messages only after a provider is configured/enabled in .env.
+# Use your own actual profile contact; the demonstration .test email cannot receive mail.
+GET {{baseUrl}}/api/v1/notifications/preferences
+Authorization: Bearer {{residentToken}}
+
+### Request an email verification code at the current account email
+# SMS uses the same request with "channel": "sms" and an existing E.164 phone.
+# @name emailChallenge
+POST {{baseUrl}}/api/v1/notifications/verification
+Authorization: Bearer {{residentToken}}
+Content-Type: application/json
+
+{
+  "channel": "email"
+}
+
+### Confirm the six-digit code received by email; this does not opt in yet
+POST {{baseUrl}}/api/v1/notifications/verification/confirm
+Authorization: Bearer {{residentToken}}
+Content-Type: application/json
+
+{
+  "challengeId": "{{emailChallenge.response.body.$.data.challengeId}}",
+  "code": "REPLACE_WITH_RECEIVED_CODE"
+}
+
+### Opt in to email after successful contact verification
+# To enable SMS, verify its contact separately and then send {"sms":true}.
+PATCH {{baseUrl}}/api/v1/notifications/preferences
+Authorization: Bearer {{residentToken}}
+Content-Type: application/json
+
+{
+  "email": true
+}
+
+### Inspect only your delivery metadata; optionally filter ?status=accepted
+# accepted means provider acceptance, not confirmed recipient delivery.
+GET {{baseUrl}}/api/v1/notifications/deliveries?page=1&limit=20
+Authorization: Bearer {{residentToken}}
+
+### Opt out of external updates; unsent updates are cancelled
+PATCH {{baseUrl}}/api/v1/notifications/preferences
+Authorization: Bearer {{residentToken}}
+Content-Type: application/json
+
+{
+  "email": false,
+  "sms": false
+}
+
+### Revoke the resident's current token; log in again before reusing resident endpoints
+POST {{baseUrl}}/api/v1/auth/logout
+Authorization: Bearer {{residentToken}}
