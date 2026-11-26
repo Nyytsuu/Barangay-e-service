@@ -27,8 +27,8 @@ Sources: final project brief; Labs 03, 04, corrected 05 and 06; supplied ERD and
 | Representative Postman screenshots | Pending | Real response traces are included; capture the Postman request/response panes for the final report. Rendered examples are not claimed as screenshots. |
 | MySQL `.sql` export | Met | `submission/Barangay_MySQL.sql`; schema/catalogue only, restored and checked against TypeORM metadata. |
 | README and secret exclusions | Met | Course/legacy instructions separated; credentials, private files, database files and local runtimes excluded. |
-| Five meaningful commits | Met in local history | Baseline, data layer, authentication, domain modules, testing/UI, documentation. Upload verification is recorded separately after pushing. |
-| Personal private GitHub repository | Created and privacy verified | `https://github.com/Nyytsuu/Barangay-e-service`. Instructor access still needs the instructor's GitHub username. |
+| Five meaningful commits | Met and uploaded | Six implementation/documentation commits were verified on remote main at `1113b9fee2238bd0b6788ee4c55a0d75295e35f8`, followed by delivery-verification documentation. |
+| Personal private GitHub repository | Uploaded; privacy verified | `https://github.com/Nyytsuu/Barangay-e-service`. Remote main matched local HEAD and README was fetched from GitHub after the push. Instructor access still needs the instructor's GitHub username. |
 | Final report PDF | Draft prepared | Technical sections complete; student details, video link and live Postman screenshots remain before final submission. |
 | Presentation slides | Prepared | Saved presentation in Spaces; export a PowerPoint copy from the viewer for offline use. |
 | Narrated 5–10 minute video | Pending student action | Follow `docs/demo-guide.md`, upload, verify shareable link and add to report cover. |
