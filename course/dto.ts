@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { statuses } from './entities.js';
-export const integer = z.union([z.number(),z.string().regex(/^[1-9][0-9]*$/)]).pipe(z.coerce.number().int().positive().max(2147483647));
+export const integer = z.union([z.number(),z.string().regex(/^[1-9][0-9]*$/)]).transform(Number).pipe(z.number().int().positive().max(2147483647));
 export const pagination = z.object({page:integer.default(1),limit:integer.refine(v=>v<=100,'Maximum 100 records per page.').default(20)});
 export const email = z.string().trim().email().max(150).toLowerCase();
 export const password = z.string().min(12).refine(v=>Buffer.byteLength(v,'utf8')<=72&&!/^\s+$/.test(v),'Password must be 12+ characters and at most 72 UTF-8 bytes.');

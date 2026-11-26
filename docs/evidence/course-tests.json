@@ -1,0 +1,19 @@
+{
+  "executedAt": "2026-11-26T02:50:26.108Z",
+  "database": "MySQL",
+  "requests": 59,
+  "assertions": 88,
+  "failures": [],
+  "checks": [
+    "Submitted SQL export restores successfully and matches TypeORM metadata",
+    "Every pooled MySQL connection uses UTC, including after session reuse",
+    "Passwords stored as bcrypt cost 12, never plaintext",
+    "MySQL foreign keys enforce ERD relationships",
+    "Request, attachment and audit timestamps match actual elapsed UTC time",
+    "Records persist after closing and reopening database connection",
+    "Expired, wrong issuer, wrong audience and tampered JWTs return 401",
+    "Repeated login attempts return 429 and write security audit",
+    "HTTPS certificate and hostname verification enabled throughout tests",
+    "Email provider acceptance recorded; duplicate and uncertain sends not retried (mock provider, no real mail)"
+  ]
+}

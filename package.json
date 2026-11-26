@@ -8,17 +8,27 @@
   },
   "scripts": {
     "setup": "node --experimental-strip-types src/scripts/setup.ts",
-    "dev": "node --env-file-if-exists=.env --watch --experimental-strip-types src/server.ts",
+    "dev": "npm run build:course && node --env-file=.env.course --watch course-dist/main.js",
     "demo": "node --experimental-strip-types src/scripts/demo.ts",
-    "build": "tsc -p tsconfig.json",
-    "start": "node --env-file-if-exists=.env dist/server.js",
-    "test": "tsx --test --test-concurrency=1 test/auth.test.ts test/catalog-reports.test.ts test/persistence.test.ts test/requests.test.ts test/openapi.test.ts test/delivery-provider.test.ts test/delivery.test.ts test/delivery-api.test.ts test/frontend.test.ts test/postman.test.ts",
+    "build": "npm run build:course && npm run legacy:build",
+    "start": "node --env-file=.env.course course-dist/main.js",
+    "test": "npm run test:legacy && npm run test:course",
     "docs:postman": "node --experimental-strip-types src/scripts/postman.ts",
     "test:http": "tsx --test test/http-smoke.test.ts",
     "setup:admin": "node --env-file-if-exists=.env --experimental-strip-types src/scripts/admin.ts",
     "db:migrate": "node --env-file-if-exists=.env --experimental-strip-types src/scripts/migrate.ts",
     "db:backup": "node --env-file-if-exists=.env --experimental-strip-types src/scripts/backup.ts",
-    "docs:export": "tsx src/scripts/openapi.ts"
+    "docs:export": "tsx src/scripts/openapi.ts",
+    "legacy:build": "tsc -p tsconfig.json",
+    "legacy:start": "node --env-file-if-exists=.env dist/server.js",
+    "legacy:dev": "node --env-file-if-exists=.env --watch --experimental-strip-types src/server.ts",
+    "test:legacy": "tsx --test --test-concurrency=1 test/auth.test.ts test/catalog-reports.test.ts test/persistence.test.ts test/requests.test.ts test/openapi.test.ts test/delivery-provider.test.ts test/delivery.test.ts test/delivery-api.test.ts test/frontend.test.ts test/postman.test.ts",
+    "build:course": "tsc -p course/tsconfig.json",
+    "start:dev": "npm run build:course && node --env-file=.env.course --watch course-dist/main.js",
+    "setup:course": "npm run build:course && node --env-file=.env.course course-dist/setup.js",
+    "mysql:local": "node course/local-runtime.mjs",
+    "test:course": "npm run build:course && node --env-file=.env.course course/test.mjs",
+    "docs:course": "node course/postman.mjs"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",
@@ -43,7 +53,19 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "newman": "^6.2.3",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "lodash": "4.18.1",
+    "flatted": "3.4.4",
+    "handlebars": "4.7.10",
+    "node-forge": "1.4.4",
+    "qs": "6.17.1",
+    "underscore": "1.13.8",
+    "uuid": "11.1.1",
+    "csv-parse": "7.0.3",
+    "jose": "6.2.18"
   }
 }

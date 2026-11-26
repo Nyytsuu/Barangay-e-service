@@ -6,7 +6,7 @@ import { hash, compare } from 'bcryptjs';
 import { MoreThan } from 'typeorm';
 import { z } from 'zod';
 import { BarangayRepository } from './repository.js';
-import { Resident, Staff, Session } from './entities.js';
+import { Resident, Staff, Session, AuditEvent } from './entities.js';
 import { email, password, residentCreate } from './dto.js';
 
 export interface Actor { id:number; role:'Resident'|'Staff'|'Admin'; subject:string; sessionId:string }
@@ -38,12 +38,14 @@ export class AuthService {
     if(!row||!valid||(!resident&&(row as Staff).role!==input.role)) throw new UnauthorizedException('Invalid login credentials.');
     const id=resident?(row as Resident).residentId:(row as Staff).staffId;
     const subject=`${resident?'Resident':'Staff'}:${id}`;
-    // Recheck credentials and activation after bcrypt's asynchronous work.
-    const current=await query.getOne();
-    if(!current||current.passwordHash!==row.passwordHash) throw new UnauthorizedException('Invalid login credentials.');
     const sessionId=randomUUID();
-    await this.repo.table(Session).save({sessionId,subject,expiresAt:new Date(Date.now()+3600_000)});
-    await this.repo.audit(subject,'auth.login','Session');
+    await this.repo.database.transaction(async manager=>{
+      // Account lock serializes session issuance with password changes and deactivation.
+      const current=await manager.getRepository(resident?Resident:Staff).createQueryBuilder('u').addSelect('u.passwordHash').setLock('pessimistic_write').where(`u.${resident?'residentId':'staffId'}=:id`,{id}).getOne();
+      if(!current||!current.isActive||current.passwordHash!==row.passwordHash)throw new UnauthorizedException('Invalid login credentials.');
+      await manager.save(Session,{sessionId,subject,expiresAt:new Date(Date.now()+3600_000)});
+      await manager.save(AuditEvent,{subject,action:'auth.login',resource:'Session'});
+    });
     return {accessToken:await this.jwt.signAsync({sub:subject,jti:sessionId,role:input.role}),tokenType:'Bearer',expiresIn:3600,user:resident?safeResident(row as Resident):safeStaff(row as Staff)};
   }
   async logout(actor:Actor) { await this.repo.table(Session).delete({sessionId:actor.sessionId}); await this.repo.audit(actor.subject,'auth.logout','Session'); }

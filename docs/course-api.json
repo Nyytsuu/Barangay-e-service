@@ -1,0 +1,219 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "access": "Public",
+    "controller": "auth.controller.ts",
+    "tested": true
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/logout",
+    "access": "Authenticated; ownership enforced",
+    "controller": "auth.controller.ts",
+    "tested": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/auth/me",
+    "access": "Authenticated; ownership enforced",
+    "controller": "auth.controller.ts",
+    "tested": true
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/change-password",
+    "access": "Authenticated; ownership enforced",
+    "controller": "auth.controller.ts",
+    "tested": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/document-requests",
+    "access": "Authenticated; ownership enforced",
+    "controller": "controller.ts",
+    "tested": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/document-requests/:id",
+    "access": "Authenticated; ownership enforced",
+    "controller": "controller.ts",
+    "tested": true
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/document-requests",
+    "access": "Resident",
+    "controller": "controller.ts",
+    "tested": true
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/document-requests/:id",
+    "access": "Staff,Admin",
+    "controller": "controller.ts",
+    "tested": true
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/document-requests/:id",
+    "access": "Staff,Admin",
+    "controller": "controller.ts",
+    "tested": true
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/request-attachments/upload",
+    "access": "Authenticated; ownership enforced",
+    "controller": "controller.ts",
+    "tested": true
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/request-attachments",
+    "access": "Authenticated; ownership enforced",
+    "controller": "controller.ts",
+    "tested": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/request-attachments",
+    "access": "Authenticated; ownership enforced",
+    "controller": "controller.ts",
+    "tested": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/request-attachments/:id/download",
+    "access": "Authenticated; ownership enforced",
+    "controller": "controller.ts",
+    "tested": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/notifications",
+    "access": "Authenticated; ownership enforced",
+    "controller": "controller.ts",
+    "tested": true
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/notifications/:id",
+    "access": "Staff,Admin",
+    "controller": "controller.ts",
+    "tested": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/reports/summary",
+    "access": "Staff,Admin",
+    "controller": "controller.ts",
+    "tested": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/audit-logs",
+    "access": "Admin",
+    "controller": "controller.ts",
+    "tested": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/document-types",
+    "access": "Public",
+    "controller": "documenttypes.controller.ts",
+    "tested": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/document-types/:id",
+    "access": "Public",
+    "controller": "documenttypes.controller.ts",
+    "tested": true
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/document-types",
+    "access": "Admin",
+    "controller": "documenttypes.controller.ts",
+    "tested": true
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/document-types/:id",
+    "access": "Admin",
+    "controller": "documenttypes.controller.ts",
+    "tested": true
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/document-types/:id",
+    "access": "Admin",
+    "controller": "documenttypes.controller.ts",
+    "tested": true
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/residents",
+    "access": "Public",
+    "controller": "residents.controller.ts",
+    "tested": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/residents",
+    "access": "Staff,Admin",
+    "controller": "residents.controller.ts",
+    "tested": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/residents/:id",
+    "access": "Authenticated; ownership enforced",
+    "controller": "residents.controller.ts",
+    "tested": true
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/residents/:id",
+    "access": "Resident,Admin",
+    "controller": "residents.controller.ts",
+    "tested": true
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/residents/:id",
+    "access": "Admin",
+    "controller": "residents.controller.ts",
+    "tested": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/staff",
+    "access": "Admin",
+    "controller": "staff.controller.ts",
+    "tested": true
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/staff",
+    "access": "Admin",
+    "controller": "staff.controller.ts",
+    "tested": true
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/staff/:id",
+    "access": "Admin",
+    "controller": "staff.controller.ts",
+    "tested": true
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/staff/:id",
+    "access": "Admin",
+    "controller": "staff.controller.ts",
+    "tested": true
+  }
+]

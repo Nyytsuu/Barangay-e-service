@@ -1,0 +1,1922 @@
+{
+  "info": {
+    "name": "Barangay - NestJS MySQL coursework",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run against the course backend. Creates clearly labelled test records. Configure adminEmail/adminPassword locally. Tokens are captured automatically. Trust certs/localhost-cert.pem as a custom CA; keep TLS verification enabled. Notification PATCH demonstrates the required administrative recording endpoint, not actual email delivery."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:3443/api/v1"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@example.test"
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "testPassword",
+      "value": "CourseTestPassword2026!"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if(!pm.variables.get('runId'))pm.variables.set('runId',Date.now().toString());"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Public document catalogue",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/document-types"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              "pm.test('Response contract',()=>{pm.expect(data).to.be.an('array');pm.expect(data.length).to.be.above(0);});pm.collectionVariables.set('documentTypeId', data[0].documentTypeId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Protected route requires JWT",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/document-requests"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 response', () => pm.response.to.have.status(401));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login rejects incorrect password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"incorrect-password\",\n  \"role\": \"Admin\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 response', () => pm.response.to.have.status(401));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administrator login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\",\n  \"role\": \"Admin\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              "pm.collectionVariables.set('adminToken', data.accessToken);pm.collectionVariables.set('adminId', data.user.staffId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject privilege injection on registration",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/residents",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Test Resident\",\n  \"email\": \"resident-{{runId}}@example.test\",\n  \"password\": \"{{testPassword}}\",\n  \"address\": \"Barangay Test Address\",\n  \"role\": \"Admin\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 response', () => pm.response.to.have.status(400));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register resident",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/residents",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Test Resident\",\n  \"email\": \"resident-{{runId}}@example.test\",\n  \"password\": \"{{testPassword}}\",\n  \"address\": \"Barangay Test Address\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 response', () => pm.response.to.have.status(201));",
+              "var data=pm.response.json();",
+              "pm.collectionVariables.set('residentId', data.residentId);pm.test('Response contract',()=>{pm.expect(data.residentId).to.be.a('number');pm.expect(data).not.to.have.property('passwordHash');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject duplicate resident",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/residents",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Test Resident\",\n  \"email\": \"resident-{{runId}}@example.test\",\n  \"password\": \"{{testPassword}}\",\n  \"address\": \"Barangay Test Address\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409 response', () => pm.response.to.have.status(409));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resident login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"resident-{{runId}}@example.test\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"Resident\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              "pm.collectionVariables.set('residentToken', data.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register another resident",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/residents",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Other Resident\",\n  \"email\": \"other-{{runId}}@example.test\",\n  \"password\": \"{{testPassword}}\",\n  \"address\": \"Other Test Address\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 response', () => pm.response.to.have.status(201));",
+              "var data=pm.response.json();",
+              "pm.collectionVariables.set('otherId', data.residentId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Other resident login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"other-{{runId}}@example.test\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"Resident\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              "pm.collectionVariables.set('otherToken', data.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read own resident profile",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{residentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/residents/{{residentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deny another resident profile",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{otherToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/residents/{{residentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 response', () => pm.response.to.have.status(403));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update own address",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{residentToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/residents/{{residentId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"address\": \"Updated Test Address\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create staff",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/staff",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Test Staff\",\n  \"email\": \"staff-{{runId}}@example.test\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"Staff\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 response', () => pm.response.to.have.status(201));",
+              "var data=pm.response.json();",
+              "pm.collectionVariables.set('staffId', data.staffId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List staff",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/staff"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              "pm.test('Response contract',()=>{pm.expect(data).to.be.an('array');pm.expect(data.some(x=>x.passwordHash)).to.eql(false);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deny resident staff list",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{residentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/staff"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 response', () => pm.response.to.have.status(403));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Edit staff",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/staff/{{staffId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Updated Staff\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Staff login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"staff-{{runId}}@example.test\",\n  \"password\": \"{{testPassword}}\",\n  \"role\": \"Staff\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              "pm.collectionVariables.set('staffToken', data.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Staff can list residents",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staffToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/residents"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Staff cannot edit resident profile",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staffToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/residents/{{residentId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"address\": \"Unauthorized Address\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 response', () => pm.response.to.have.status(403));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Protect the final administrator",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/staff/{{adminId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409 response', () => pm.response.to.have.status(409));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create document type",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/document-types",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"documentName\": \"Test Certificate {{runId}}\",\n  \"description\": \"Disposable test record\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 response', () => pm.response.to.have.status(201));",
+              "var data=pm.response.json();",
+              "pm.collectionVariables.set('temporaryTypeId', data.documentTypeId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read document type",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/document-types/{{temporaryTypeId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update document type",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/document-types/{{temporaryTypeId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Updated description\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete document type",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/document-types/{{temporaryTypeId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204 response', () => pm.response.to.have.status(204));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deleted document type is unavailable",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/document-types/{{temporaryTypeId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 response', () => pm.response.to.have.status(404));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{residentToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/document-requests",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"documentTypeId\": {{documentTypeId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 response', () => pm.response.to.have.status(201));",
+              "var data=pm.response.json();",
+              "pm.collectionVariables.set('requestId', data.requestId);pm.test('Response contract',()=>{pm.expect(data.status).to.eql('Pending');pm.expect(data.processedByStaffId).to.eql(null);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject forged owner",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{residentToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/document-requests",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"documentTypeId\": {{documentTypeId}},\n  \"residentId\": {{otherId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 response', () => pm.response.to.have.status(400));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List own requests",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{residentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/document-requests?page=1&limit=20"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              "pm.test('Response contract',()=>{pm.expect(data).to.be.an('array');pm.expect(data.every(x=>x.residentId===Number(pm.collectionVariables.get('residentId')))).to.eql(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read request",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{residentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/document-requests/{{requestId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deny request ownership violation",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{otherToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/document-requests/{{requestId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 response', () => pm.response.to.have.status(403));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject invalid upload signature",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{residentToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/request-attachments/upload",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": {{requestId}},\n  \"fileName\": \"proof.pdf\",\n  \"contentType\": \"application/pdf\",\n  \"contentBase64\": \"Tm90IGEgUERG\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 response', () => pm.response.to.have.status(400));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Upload private PDF",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{residentToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/request-attachments/upload",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": {{requestId}},\n  \"fileName\": \"proof.pdf\",\n  \"contentType\": \"application/pdf\",\n  \"contentBase64\": \"JVBERi0xLjQKJSBUZXN0IGZpeHR1cmUKJSVFT0Y=\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 response', () => pm.response.to.have.status(201));",
+              "var data=pm.response.json();",
+              "pm.collectionVariables.set('filePath', data.filePath);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Attach uploaded file metadata",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{residentToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/request-attachments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": {{requestId}},\n  \"fileName\": \"proof.pdf\",\n  \"filePath\": \"{{filePath}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 response', () => pm.response.to.have.status(201));",
+              "var data=pm.response.json();",
+              "pm.collectionVariables.set('attachmentId', data.attachmentId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List request attachments",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{residentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/request-attachments?requestId={{requestId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              "pm.test('Response contract',()=>{pm.expect(data).to.be.an('array');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Download private attachment",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{residentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/request-attachments/{{attachmentId}}/download"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deny other resident attachment",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{otherToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/request-attachments/{{attachmentId}}/download"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 response', () => pm.response.to.have.status(403));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deny resident approval",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{residentToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/document-requests/{{requestId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Approved\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 response', () => pm.response.to.have.status(403));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject skipped lifecycle step",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staffToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/document-requests/{{requestId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Claimed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409 response', () => pm.response.to.have.status(409));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Full request replacement",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staffToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/document-requests/{{requestId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"residentId\": {{residentId}},\n  \"documentTypeId\": {{documentTypeId}},\n  \"processedByStaffId\": {{staffId}},\n  \"status\": \"Approved\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mark request ready",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staffToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/document-requests/{{requestId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Ready\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Claim request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staffToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/document-requests/{{requestId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Claimed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject reopening claimed request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staffToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/document-requests/{{requestId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Pending\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409 response', () => pm.response.to.have.status(409));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create request for rejection",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{residentToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/document-requests",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"documentTypeId\": {{documentTypeId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 response', () => pm.response.to.have.status(201));",
+              "var data=pm.response.json();",
+              "pm.collectionVariables.set('rejectedRequestId', data.requestId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staffToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/document-requests/{{rejectedRequestId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Rejected\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List request notifications",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{residentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/notifications?requestId={{requestId}}&page=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              "pm.collectionVariables.set('notificationId', data[0].notificationId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deny other resident notifications",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{otherToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/notifications?requestId={{requestId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 response', () => pm.response.to.have.status(403));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Record notification delivery status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staffToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/notifications/{{notificationId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deliveryStatus\": \"Sent\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              "pm.test('Response contract',()=>{pm.expect(data.sentAt).to.be.a('string');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staffToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/reports/summary"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit trail",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/audit-logs"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              "pm.test('Response contract',()=>{pm.expect(data).to.be.an('array');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deny staff administration audit",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staffToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/audit-logs"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 response', () => pm.response.to.have.status(403));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Current account",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{residentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Change password revokes sessions",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{otherToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/change-password",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"currentPassword\": \"{{testPassword}}\",\n  \"newPassword\": \"{{testPassword}}-changed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 response', () => pm.response.to.have.status(200));",
+              "var data=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Changed password invalidates old token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{otherToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 response', () => pm.response.to.have.status(401));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{residentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/logout"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204 response', () => pm.response.to.have.status(204));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logout invalidates token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{residentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 response', () => pm.response.to.have.status(401));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deactivate resident",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/residents/{{otherId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204 response', () => pm.response.to.have.status(204));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deactivate staff",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/staff/{{staffId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204 response', () => pm.response.to.have.status(204));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Staff deactivation invalidates token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{staffToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 response', () => pm.response.to.have.status(401));",
+              "var data=pm.response.json();",
+              "pm.test('Lab 05 error envelope',()=>{pm.expect(data.success).to.eql(false);pm.expect(data.errors).to.be.an('array');pm.expect(data.timestamp).to.be.a('string');});",
+              ""
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

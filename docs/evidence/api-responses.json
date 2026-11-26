@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Protected route requires JWT",
+    "method": "GET",
+    "path": "/api/v1/document-requests",
+    "status": 401,
+    "response": "{\n  \"success\": false,\n  \"statusCode\": 401,\n  \"message\": \"Request could not be completed.\",\n  \"errors\": [\n    \"A bearer token is required.\"\n  ],\n  \"timestamp\": \"2026-11-26T02:50:27.497Z\"\n}"
+  },
+  {
+    "name": "Administrator login",
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "status": 200,
+    "response": "{\n  \"accessToken\": \"[REDACTED: JWT]\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": 3600,\n  \"user\": {\n    \"staffId\": 2,\n    \"fullName\": \"Test Administrator\",\n    \"email\": \"admin@example.test\",\n    \"role\": \"Admin\"\n  }\n}"
+  },
+  {
+    "name": "Create document type",
+    "method": "POST",
+    "path": "/api/v1/document-types",
+    "status": 201,
+    "response": "{\n  \"documentTypeId\": 4,\n  \"documentName\": \"Test Certificate 1795661427349\",\n  \"description\": \"Disposable test record\"\n}"
+  },
+  {
+    "name": "Read document type",
+    "method": "GET",
+    "path": "/api/v1/document-types/4",
+    "status": 200,
+    "response": "{\n  \"documentTypeId\": 4,\n  \"documentName\": \"Test Certificate 1795661427349\",\n  \"description\": \"Disposable test record\"\n}"
+  },
+  {
+    "name": "Update document type",
+    "method": "PATCH",
+    "path": "/api/v1/document-types/4",
+    "status": 200,
+    "response": "{\n  \"documentTypeId\": 4,\n  \"documentName\": \"Test Certificate 1795661427349\",\n  \"description\": \"Updated description\"\n}"
+  },
+  {
+    "name": "Delete document type",
+    "method": "DELETE",
+    "path": "/api/v1/document-types/4",
+    "status": 204,
+    "response": ""
+  }
+]

@@ -16,8 +16,8 @@ export class BarangayService {
   async residents(query:unknown) { const {page,limit}=dto.pagination.parse(query); return (await this.repo.table(Resident).find({where:{isActive:true},order:{residentId:'ASC'},skip:(page-1)*limit,take:limit})).map(safeResident); }
   async editResident(actor:Actor,id:number,body:unknown) {
     self(actor,id); await this.resident(actor,id); const input=dto.residentEdit.parse(body);
-    await this.repo.table(Resident).update(id,input); if(input.email) await this.repo.table(Session).delete({subject:`Resident:${id}`});
-    await this.repo.audit(actor.subject,'resident.updated',`Resident/${id}`); return this.resident(actor,id);
+    await this.repo.database.transaction(async m=>{await m.update(Resident,id,input);if(input.email)await m.delete(Session,{subject:`Resident:${id}`});await m.save(AuditEvent,{subject:actor.subject,action:'resident.updated',resource:`Resident/${id}`});});
+    return this.resident(actor,id);
   }
   async deleteResident(actor:Actor,id:number) { await this.resident(actor,id); await this.repo.database.transaction(async m=>{await m.update(Resident,id,{isActive:false});await m.delete(Session,{subject:`Resident:${id}`});}); await this.repo.audit(actor.subject,'resident.deactivated',`Resident/${id}`); }
   async staff(query:unknown) { const {page,limit}=dto.pagination.parse(query); return (await this.repo.table(Staff).find({where:{isActive:true},order:{staffId:'ASC'},skip:(page-1)*limit,take:limit})).map(safeStaff); }
@@ -29,9 +29,10 @@ export class BarangayService {
       const admins=await m.getRepository(Staff).createQueryBuilder('s').setLock('pessimistic_write').where("s.role = 'Admin' AND s.isActive = true").orderBy('s.staffId').getMany();
       const user=await m.findOneBy(Staff,{staffId:id,isActive:true}); if(!user) throw new NotFoundException('Staff account not found.');
       if(user.role==='Admin'&&(deactivate||('role' in input&&input.role==='Staff'))&&admins.length<=1) throw new ConflictException('At least one active administrator must remain.');
-      Object.assign(user,input); await m.save(user); await m.delete(Session,{subject:`Staff:${id}`}); return user;
+      Object.assign(user,input); await m.save(user); await m.delete(Session,{subject:`Staff:${id}`});
+      await m.save(AuditEvent,{subject:actor.subject,action:deactivate?'staff.deactivated':'staff.updated',resource:`Staff/${id}`});return user;
     });
-    await this.repo.audit(actor.subject,deactivate?'staff.deactivated':'staff.updated',`Staff/${id}`); return safeStaff(row);
+    return safeStaff(row);
   }
   async types(query:unknown) { const {page,limit}=dto.pagination.parse(query); return this.repo.table(DocumentType).find({where:{isActive:true},select:{documentTypeId:true,documentName:true,description:true},order:{documentTypeId:'ASC'},skip:(page-1)*limit,take:limit}); }
   async type(id:number) { const row=await this.repo.table(DocumentType).findOne({where:{documentTypeId:id,isActive:true},select:{documentTypeId:true,documentName:true,description:true}});if(!row)throw new NotFoundException('Document type not found.');return row; }
@@ -82,13 +83,17 @@ export class BarangayService {
     return {requestId:input.requestId,fileName:input.fileName,filePath};
   }
   async attach(actor:Actor,body:unknown) {
-    const input=dto.attachmentCreate.parse(body);const row=await this.request(actor,input.requestId);
+    const input=dto.attachmentCreate.parse(body);
+    return this.repo.database.transaction(async m=>{
+    const row=await m.getRepository(DocumentRequest).findOne({where:{requestId:input.requestId},lock:{mode:'pessimistic_write'}});
+    if(!row)throw new NotFoundException('Request not found.');self(actor,row.residentId);
     if(row.status!=='Pending')throw new ConflictException('Files can only be added to pending requests.');
-    const file=await this.repo.table(StoredUpload).findOneBy({filePath:input.filePath,subject:actor.subject,requestId:input.requestId,fileName:input.fileName});
+    const file=await m.findOneBy(StoredUpload,{filePath:input.filePath,subject:actor.subject,requestId:input.requestId,fileName:input.fileName});
     if(!file)throw new BadRequestException('Upload a file first using the upload endpoint. Arbitrary storage paths are not accepted.');
-    const saved=await this.repo.table(RequestAttachment).save({...input,contentType:file.contentType});
-    await this.repo.audit(actor.subject,'attachment.created',`RequestAttachment/${saved.attachmentId}`);
+    const saved=await m.save(RequestAttachment,{...input,contentType:file.contentType});
+    await m.save(AuditEvent,{subject:actor.subject,action:'attachment.created',resource:`RequestAttachment/${saved.attachmentId}`});
     const {contentType,...result}=saved;return result;
+    });
   }
   async attachments(actor:Actor,query:unknown) { const {requestId}=z.object({requestId:dto.integer}).parse(query);await this.request(actor,requestId);return this.repo.table(RequestAttachment).find({where:{requestId},select:{attachmentId:true,requestId:true,fileName:true,filePath:true,uploadedAt:true},order:{attachmentId:'ASC'}}); }
   async download(actor:Actor,id:number) { const row=await this.repo.table(RequestAttachment).findOneBy({attachmentId:id});if(!row)throw new NotFoundException();await this.request(actor,row.requestId);return {bytes:await readFile(resolve('private-files',row.filePath)),type:row.contentType}; }
