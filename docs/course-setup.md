@@ -2,7 +2,7 @@
 
 ## Existing computer
 
-Run `npm run mysql:local` in one terminal, then `npm run setup:course` and `npm run start:dev` in another. MySQL listens on **127.0.0.1:3307** and the HTTPS application on **127.0.0.1:3443**. If MySQL reports the port in use, use the running instance. No Windows service was installed.
+Run `npm run mysql:local` in one terminal, then `npm run setup:course` and `npm run start:dev` in another. MySQL listens on **127.0.0.1:3307** and the HTTPS application on **127.0.0.1:3443**. The launcher checks for an existing server using this project's data directory and prints "MySQL is already running" instead of starting a duplicate. Continue with the backend when that message appears. If the backend is also running, go directly to Postman. No Windows service was installed.
 
 The portable MySQL 8.4.13.1 package came from Oracle's official CDN. Its archive MD5 matched `d05e97a33b1bb0f49d88f09447bc3f9c`. Binaries and data are in `.runtime/`, excluded from Git. The application uses a generated-password `barangay` account, not root. The initialization SQL file was removed after setup.
 
