@@ -1,4 +1,4 @@
-# Current requirements check - 26 November 2026
+# Current requirements check - 28 November 2026
 
 **The backend implementation meets the core course requirements. The complete submission is not yet finished.** This checklist supersedes the original prototype audit in `requirements-audit.md`.
 
@@ -23,19 +23,19 @@ Sources: final project brief; Labs 03, 04, corrected 05 and 06; supplied ERD and
 | `npm run start:dev` | Met | Compiles and launches the course server. Watches compiled output; rebuild after TypeScript edits. |
 | Build and automated tests | Met | Both builds; 52 legacy tests; 59 course collection requests, 88 assertions and extra MySQL/security/provider checks. |
 | Simple browser portal | Resident workflow verified | Registration, login, request submission/details, notifications and logout checked in the test database. See `evidence/browser-check.md`. |
-| Exported Postman collection | Met | `docs/postman/Course.postman_collection.json`; all 31 operations covered and executed with Newman over HTTPS. |
-| Representative Postman screenshots | Pending | Real response traces are included; capture the Postman request/response panes for the final report. Rendered examples are not claimed as screenshots. |
+| Exported Postman collection | Met | `course/postman.mjs` generates `docs/postman/Course.postman_collection.json` with `npm run docs:course`; all 31 operations covered and executed with Newman over HTTPS. The local Postman workspace has since converted JSON into YAML; those local edits are separate from the generated export. |
+| Representative Postman screenshots | Run results included; additional panes may be needed | The actual desktop screenshot shows 88 passed, 0 failed and 0 errors and is embedded in the final report. Real response traces are also included. Capture any additional request/response panes requested by the instructor. |
 | MySQL `.sql` export | Met | `submission/Barangay_MySQL.sql`; schema/catalogue only, restored and checked against TypeORM metadata. |
 | README and secret exclusions | Met | Course/legacy instructions separated; credentials, private files, database files and local runtimes excluded. |
 | Five meaningful commits | Met and uploaded | Six implementation/documentation commits were verified on remote main at `1113b9fee2238bd0b6788ee4c55a0d75295e35f8`, followed by delivery-verification documentation. |
 | Personal private GitHub repository | Uploaded; privacy verified | `https://github.com/Nyytsuu/Barangay-e-service`. Remote main matched local HEAD and README was fetched from GitHub after the push. Instructor access still needs the instructor's GitHub username. |
-| Final report PDF | Draft prepared | Technical sections complete; student details, video link and live Postman screenshots remain before final submission. |
+| Final report PDF | Prepared and visually checked | Matching Word and PDF copies in `output/docx/` and `output/pdf/`, named `Barangay_Final_Technical_Documentation`; 16 pages following the supplied format, with Railee R. Babiano, BSIT-4A, the video link, four figures and 31 operations. |
 | Presentation slides | Prepared | Saved presentation in Spaces; export a PowerPoint copy from the viewer for offline use. |
-| Narrated 5–10 minute video | Pending student action | Follow `docs/demo-guide.md`, upload, verify shareable link and add to report cover. |
+| Narrated 5–10 minute video | Link supplied; access/content unverified | The supplied Google Drive link is included on the report cover and in Appendix C. Confirm instructor access, narration, duration and required demonstration coverage using `docs/demo-guide.md`. |
 | Live presentation / Q&A / Classroom submission | Pending student action | Rehearse and submit required files/links; no submission or presentation is claimed. |
 
 ## Verification limits
 
 The earlier SQLite records are preserved and are not silently copied into MySQL. The optional frontend is vanilla JavaScript, so this is not a React bonus claim. The email provider was mocked and no real email was sent. No deployment-grade backup, malware scanner or public hosting is claimed. Production dependency audit reports no known vulnerabilities at the recorded check; the development-only Newman/Faker dependency chain still has an upstream advisory, documented in `course-setup.md` and the audit evidence.
 
-Do not mark the entire project 100% complete until instructor access, final report personal details/screenshots, a working narrated-video link, and the presentation/submission steps are completed.
+Do not mark the entire submission 100% complete until instructor access, any additional required request/response screenshots, video access/content verification, and the presentation/submission steps are completed. Cover details and the supplied video link are now included in the final report.

@@ -25,7 +25,7 @@ For a fresh clone, follow [setup instructions](docs/course-setup.md). MySQL bina
 
 ## Test
 
-Import [Course.postman_collection.json](docs/postman/Course.postman_collection.json), set administrator credentials locally, and run requests in order. Tokens and IDs are captured automatically. See [Postman instructions](docs/postman/COURSE.md).
+Import [Course.postman_collection.json](docs/postman/Course.postman_collection.json), set administrator credentials locally, and run requests in order. Tokens and IDs are captured automatically. If Postman converted the local JSON files into its YAML workspace format, `npm run docs:course` regenerates the importable course collection. See [Postman instructions](docs/postman/COURSE.md).
 
 ```powershell
 npm run build
@@ -45,11 +45,11 @@ Course tests rebuild **only the disposable `barangay_course_test` database**, th
 - `course/public/`: portal using the MySQL API.
 - `submission/Barangay_MySQL.sql`: actual schema/catalogue export without private records.
 - [Requirement checklist](docs/course-requirements.md) and [recording guide](docs/demo-guide.md).
-- [Technical report draft](output/pdf/Barangay_Final_Project_Draft.pdf); fill in `submission/report-details.json` and rebuild with `python docs/build_report.py` (requires ReportLab and pypdf) when your cover details and video link are ready.
+- Final technical documentation: [editable Word copy](output/docx/Barangay_Final_Technical_Documentation.docx) and [PDF copy](output/pdf/Barangay_Final_Technical_Documentation.pdf). Both follow the supplied documentation format and include Railee R. Babiano, BSIT-4A, the video link, complete endpoint inventory and the actual 88-pass Postman screenshot. The older report generator produces a separate draft layout.
 
 Email requires provider credentials and a verified sender. Automated tests use a mock provider; live delivery is unverified. Local TLS is not a publicly trusted deployment.
 
-Private repository: [Nyytsuu/Barangay-e-service](https://github.com/Nyytsuu/Barangay-e-service). Add the instructor as a collaborator before submission. The narrated video, personal cover details and live presentation remain the student's responsibility.
+Private repository: [Nyytsuu/Barangay-e-service](https://github.com/Nyytsuu/Barangay-e-service). Add the instructor as a collaborator before submission. The student-provided [demonstration video](https://drive.google.com/file/d/1HRg_64d2T7Whf4zrcST7bsqba7HGPXbK/view?usp=sharing) is linked in the report; confirm instructor viewing access and the required duration/content. The live presentation and Classroom submission remain student actions.
 
 ## Earlier prototype
 
