@@ -44,13 +44,11 @@ Course tests rebuild **only the disposable `barangay_course_test` database**, th
 - `course/email.ts`: optional Resend worker, disabled until configured.
 - `course/public/`: portal using the MySQL API.
 - `submission/Barangay_MySQL.sql`: actual schema/catalogue export without private records.
-- [Requirement checklist](docs/course-requirements.md) and [recording guide](docs/demo-guide.md).
-- Final technical documentation: [editable Word copy](output/docx/Barangay_Final_Technical_Documentation.docx) and [PDF copy](output/pdf/Barangay_Final_Technical_Documentation.pdf). Both follow the supplied documentation format and include Railee R. Babiano, BSIT-4A, the video link, complete endpoint inventory and the actual 88-pass Postman screenshot. The older report generator produces a separate draft layout.
+ 
 
 Email requires provider credentials and a verified sender. Automated tests use a mock provider; live delivery is unverified. Local TLS is not a publicly trusted deployment.
 
-Private repository: [Nyytsuu/Barangay-e-service](https://github.com/Nyytsuu/Barangay-e-service). Add the instructor as a collaborator before submission. The student-provided [demonstration video](https://drive.google.com/file/d/1HRg_64d2T7Whf4zrcST7bsqba7HGPXbK/view?usp=sharing) is linked in the report; confirm instructor viewing access and the required duration/content. The live presentation and Classroom submission remain student actions.
-
+ 
 ## Earlier prototype
 
 Use `npm run legacy:build` then `npm run legacy:start` for the earlier persistent SQLite portal. `npm run demo` starts its disposable demo. See [legacy instructions](docs/legacy-readme.md). Earlier API documentation and `Barangay.postman_collection.json` describe that separate prototype.
